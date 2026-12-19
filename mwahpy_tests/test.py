@@ -145,6 +145,23 @@ class TestCoordsInverses(unittest.TestCase):
         new_x, new_y, new_z = co.gal_to_cart(l, b, r, left_handed=True)
         self.assertTrue((round(new_x, prec) == round(x, prec)) and (round(new_y, prec) == round(y, prec)) and (round(new_z, prec) == round(z, prec)))
 
+    def test_cart_to_gal_moved_sun(self):
+        #a point 2 kpc along +Y from the Sun is at l = 90 deg, b = 0, r = 2 kpc,
+        #whatever Solar x is configured and in either handedness
+        from mwahpy.mwahpy_glob import solar_ps
+        default = [solar_ps.x, solar_ps.y, solar_ps.z, solar_ps.vx, solar_ps.vy, solar_ps.vz]
+        try:
+            for solar_x in (-8., -8.3):
+                solar_ps.update([solar_x] + default[1:])
+                for left_handed in (False, True):
+                    x = -solar_x if left_handed else solar_x
+                    l, b, r = co.cart_to_gal(x, 2., 0., left_handed)
+                    self.assertAlmostEqual(l, 90., places=10)
+                    self.assertAlmostEqual(b, 0., places=10)
+                    self.assertAlmostEqual(r, 2., places=10)
+        finally:
+            solar_ps.update(default)
+
     def test_cart_to_cyl(self):
         x, y, z = 1., 2., 3.
         R, z, phi = co.cart_to_cyl(x, y, z)

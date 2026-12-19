@@ -137,10 +137,10 @@ def cart_to_gal(x, y, z, left_handed=False):
 
     if left_handed:
         r = ((x+solar_ps.x)**2 + y**2 + z**2)**0.5
-        l = np.arctan2(y,-1*(x-8))*180/np.pi
+        l = np.arctan2(y,-1*(x+solar_ps.x))*180/np.pi
     else:
         r = ((x-solar_ps.x)**2 + y**2 + z**2)**0.5
-        l = np.arctan2(y,(x+8))*180/np.pi
+        l = np.arctan2(y,(x-solar_ps.x))*180/np.pi
     b = np.arcsin(z/r)*180/np.pi
 
     return l, b, r
